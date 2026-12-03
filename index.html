@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Neural Network Solutions | Q1–Q19</title>
+  <style>
+    :root{--bg:#f5f7fb;--surface:#fff;--text:#172033;--muted:#68748a;--line:#e5eaf2;--accent:#625bf6;--code:#111827}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .top{background:linear-gradient(135deg,#111827,#25235b);color:#fff;padding:48px 20px 42px}
+    .wrap{max-width:1050px;margin:auto}
+    .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9b7ff;font-weight:700}
+    h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0}
+    .sub{color:#c7cbe0;margin:0;max-width:650px;line-height:1.6}
+    main{max-width:1050px;margin:28px auto;padding:0 20px 60px}
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+    .count{font-size:14px;color:var(--muted)}
+    input{width:min(100%,340px);padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;font:inherit;outline:none}
+    input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #625bf622}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 20px #15264a08}
+    .cardhead{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .qtitle{font-size:17px;font-weight:700;margin:0}
+    .qnum{color:var(--accent);font-size:12px;font-weight:800;margin-right:8px}
+    .tag{font-size:11px;font-weight:700;color:#554fe0;background:#eeedff;border-radius:999px;padding:6px 10px;white-space:nowrap}
+    .problem{margin:0;padding:0 20px 15px;color:var(--muted);font-size:13px;line-height:1.5}
+    .codehead{background:#1b2434;color:#aeb8ca;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:12px}
+    .copy{border:1px solid #49566c;background:#29364a;color:#fff;border-radius:8px;padding:7px 11px;font-weight:650;cursor:pointer}
+    .copy:hover{background:#394a64}
+    pre{margin:0;padding:18px 20px;background:var(--code);color:#e5e7eb;overflow:auto;font:13px/1.65 "SFMono-Regular",Consolas,"Liberation Mono",monospace;white-space:pre}
+    .empty{padding:35px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:14px}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+    @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}.card:first-child{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="eyebrow">Python practical collection</div>
+      <h1>Neural Network Solutions</h1>
+      <p class="sub">A collection of 19 Python programs covering Perceptron, MLP, SGD, CNN concepts, sequence prediction and PCA. Browse a program and copy its code.</p>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <div class="count" id="count">Loading programs…</div>
+      <input id="search" type="search" placeholder="Search questions or concepts…" aria-label="Search programs">
+    </div>
+    <section class="grid" id="programs"></section>
+    <div class="empty" id="empty" hidden>No matching programs found. Try another search.</div>
+  </main>
+  <footer>Neural Network Solutions · Q1–Q19</footer>
+  <script>
+    const container = document.getElementById('programs');
+    const search = document.getElementById('search');
+    const count = document.getElementById('count');
+    const empty = document.getElementById('empty');
+    let programs = [];
+
+    function parsePrograms(source) {
+      const lines = source.replace(/\r\n/g, '\n').split('\n');
+      const starts = [];
+      lines.forEach((line, index) => {
+        const match = line.match(/^#\s*Q(\d+)\s+(.+?)\s*$/);
+        if (match) starts.push({index, number: Number(match[1]), title: match[2]});
+      });
+      return starts.map((item, i) => {
+        const end = i + 1 < starts.length ? starts[i + 1].index : lines.length;
+        const block = lines.slice(item.index, end).join('\n').trim();
+        const problemLine = block.split('\n').find(line => line.includes('# Problem:'));
+        const problem = problemLine ? problemLine.replace(/^#\s*Problem:\s*/, '') : '';
+        const conceptLine = block.split('\n').find(line => line.includes('# Concept:'));
+        const concept = conceptLine ? conceptLine.replace(/^#\s*Concept:\s*/, '') : 'Python';
+        return {...item, code: block, problem, concept};
+      });
+    }
+
+    function render() {
+      const term = search.value.trim().toLowerCase();
+      const filtered = programs.filter(p =>
+        (`q${p.number} ${p.title} ${p.concept} ${p.problem} ${p.code}`).toLowerCase().includes(term)
+      );
+      container.innerHTML = '';
+      count.textContent = `${filtered.length} of ${programs.length} programs`;
+      empty.hidden = filtered.length !== 0;
+      filtered.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        const head = document.createElement('div');
+        head.className = 'cardhead';
+        const title = document.createElement('h2');
+        title.className = 'qtitle';
+        const num = document.createElement('span');
+        num.className = 'qnum';
+        num.textContent = `Q${p.number}`;
+        title.append(num, document.createTextNode(p.title));
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = p.concept;
+        head.append(title, tag);
+        card.append(head);
+        if (p.problem) {
+          const desc = document.createElement('p');
+          desc.className = 'problem';
+          desc.textContent = p.problem;
+          card.append(desc);
+        }
+        const codeHead = document.createElement('div');
+        codeHead.className = 'codehead';
+        const lang = document.createElement('span');
+        lang.textContent = 'PYTHON';
+        const button = document.createElement('button');
+        button.className = 'copy';
+        button.type = 'button';
+        button.textContent = 'Copy code';
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(p.code);
+            button.textContent = 'Copied!';
+            setTimeout(() => button.textContent = 'Copy code', 1500);
+          } catch {
+            const area = document.createElement('textarea');
+            area.value = p.code;
+            document.body.append(area);
+            area.select();
+            document.execCommand('copy');
+            area.remove();
+            button.textContent = 'Copied!';
+            setTimeout(() => button.textContent = 'Copy code', 1500);
+          }
+        });
+        codeHead.append(lang, button);
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.textContent = p.code;
+        pre.append(code);
+        card.append(codeHead, pre);
+        container.append(card);
+      });
+    }
+
+    fetch('./Neural_Network_Solutions.txt')
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load the text file.');
+        return response.text();
+      })
+      .then(source => {
+        programs = parsePrograms(source);
+        render();
+      })
+      .catch(() => {
+        count.textContent = 'Unable to load the solutions file';
+        empty.hidden = false;
+        empty.textContent = 'Make sure Neural_Network_Solutions.txt is uploaded beside index.html in the GitHub repository.';
+      });
+
+    search.addEventListener('input', render);
+  </script>
+</body>
+</html>

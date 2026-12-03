@@ -1,0 +1,599 @@
+# ==============================================================================
+# Neural Network Concepts - Q1 to Q19
+# ==============================================================================
+
+#IMPORTANT 
+#if csv file is given than df = pd.read_csv("security.csv")
+#and remove data and df=pd.read_csv(StringIO(data))
+
+# ==============================================================================
+# Q1 Smart Security System
+# Concept: Perceptron Algorithm (AND Gate)
+# Problem: A smart security system grants access only when both a valid ID card and
+# biometric verification are available. Develop a model to determine whether access should
+# be granted.
+
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import Perceptron
+
+data = """ID Card,Biometric,Access
+0,0,0
+0,1,0
+1,0,0
+1,1,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["ID Card", "Biometric"]].values
+y = df["Access"].values
+
+model = Perceptron(max_iter=1000, eta0=1.0, tol=None, random_state=0)
+model.fit(X, y)
+
+print("Weights:", model.coef_[0], "Bias:", model.intercept_[0])
+print("Predictions:", model.predict(X))
+print("Accuracy:", model.score(X, y))
+for row in X:
+    print(row, "-> Access:", model.predict([row])[0])
+
+
+# ==============================================================================
+# Q2 Workshop Registration
+# Concept: Perceptron Algorithm (OR Gate)
+# Problem: A student can attend a workshop if registered either online or offline.
+# Determine eligibility.
+
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import Perceptron
+
+data = """Online,Offline,Eligible
+0,0,0
+0,1,1
+1,0,1
+1,1,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["Online", "Offline"]].values
+y = df["Eligible"].values
+
+model = Perceptron(max_iter=1000, eta0=1.0, tol=None, random_state=0)
+model.fit(X, y)
+
+print("Weights:", model.coef_[0], "Bias:", model.intercept_[0])
+print("Predictions:", model.predict(X))
+print("Accuracy:", model.score(X, y))
+for row in X:
+    print(row, "-> Eligible:", model.predict([row])[0])
+
+
+# ==============================================================================
+# Q3 Smart Lighting System
+# Concept: Multi-Layer Perceptron (MLPClassifier)
+# Problem: A light turns ON only when exactly one of two switches is ON. Simulate the
+# system.
+
+import pandas as pd
+from io import StringIO
+from sklearn.neural_network import MLPClassifier
+
+data = """SwitchA,SwitchB,Light
+0,0,0
+0,1,1
+1,0,1
+1,1,0"""
+df = pd.read_csv(StringIO(data))
+X = df[["SwitchA", "SwitchB"]].values
+y = df["Light"].values
+
+# XOR is not linearly separable, so a hidden layer is needed
+model = MLPClassifier(hidden_layer_sizes=(4,), activation="tanh",
+                      solver="lbfgs", max_iter=2000, random_state=1)
+model.fit(X, y)
+
+print("Predictions:", model.predict(X))
+print("Accuracy:", model.score(X, y))
+for row in X:
+    print("Switches", row, "-> Light:", model.predict([row])[0])
+
+
+# ==============================================================================
+# Q4 Student Performance
+# Concept: Backpropagation using MLP Classifier
+# Problem: Predict whether a student will pass based on study hours.
+
+import pandas as pd
+from io import StringIO
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """StudyHours,Result
+1,0
+2,0
+3,0
+4,1
+5,1
+6,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["StudyHours"]].values
+y = df["Result"].values
+
+# MLPClassifier trains its weights using backpropagation
+model = make_pipeline(
+    StandardScaler(),
+    MLPClassifier(hidden_layer_sizes=(5,), activation="tanh",
+                  solver="lbfgs", max_iter=2000, random_state=1),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for hours in [2, 3.5, 5]:
+    print("Study hours", hours, "-> Pass:", model.predict([[hours]])[0])
+
+
+# ==============================================================================
+# Q5 Examination Eligibility
+# Concept: Backpropagation using MLP Classifier
+# Problem: Predict examination eligibility using attendance percentage.
+
+import pandas as pd
+from io import StringIO
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """Attendance,Eligible
+50,0
+60,0
+70,0
+75,1
+80,1
+90,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["Attendance"]].values
+y = df["Eligible"].values
+
+model = make_pipeline(
+    StandardScaler(),
+    MLPClassifier(hidden_layer_sizes=(5,), activation="tanh",
+                  solver="lbfgs", max_iter=2000, random_state=1),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for att in [65, 72, 85]:
+    print("Attendance", att, "-> Eligible:", model.predict([[att]])[0])
+
+
+# ==============================================================================
+# Q6 Employee Training
+# Concept: SGD Classifier
+# Problem: Predict employee training eligibility using performance score.
+
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import SGDClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """Score,Eligible
+10,0
+20,0
+30,0
+40,1
+50,1
+60,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["Score"]].values
+y = df["Eligible"].values
+
+model = make_pipeline(
+    StandardScaler(),
+    SGDClassifier(loss="log_loss", max_iter=5000, tol=None, random_state=0),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for s in [15, 35, 55]:
+    print("Score", s, "-> Eligible:", model.predict([[s]])[0])
+
+
+# ==============================================================================
+# Q7 Recruitment Screening
+# Concept: SGDClassifier
+# Problem: Predict candidate shortlisting using aptitude score.
+
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import SGDClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """AptitudeScore,Shortlisted
+30,0
+40,0
+50,0
+60,1
+70,1
+80,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["AptitudeScore"]].values
+y = df["Shortlisted"].values
+
+model = make_pipeline(
+    StandardScaler(),
+    SGDClassifier(loss="log_loss", max_iter=5000, tol=None, random_state=0),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for s in [35, 55, 75]:
+    print("Aptitude score", s, "-> Shortlisted:", model.predict([[s]])[0])
+
+
+# ==============================================================================
+# Q8 Image Feature Extraction
+# Concept: Convolution Operation (CNN Concept)
+# Problem: Apply a 3x3 filter on the given image matrix and display the convolution
+# result.
+
+import numpy as np
+import pandas as pd
+from io import StringIO
+
+data = """1,2,3
+4,5,6
+7,8,9"""
+image = pd.read_csv(StringIO(data), header=None).values
+kernel = np.ones((3, 3))   # 3x3 filter (change values for other filters)
+
+def convolve2d(img, k, padding=0):
+    img = np.pad(img, padding)
+    kh, kw = k.shape
+    out_h = img.shape[0] - kh + 1
+    out_w = img.shape[1] - kw + 1
+    out = np.zeros((out_h, out_w))
+    for i in range(out_h):
+        for j in range(out_w):
+            out[i, j] = np.sum(img[i:i + kh, j:j + kw] * k)
+    return out
+
+print("Image:\n", image)
+print("Filter:\n", kernel)
+print("Convolution result (no padding):\n", convolve2d(image, kernel))
+print("Convolution result (zero padding = 1):\n", convolve2d(image, kernel, padding=1))
+
+
+# ==============================================================================
+# Q9 Sales Forecast
+# Concept: Sequence Prediction (RNN Concept)
+# Problem: Given the sequence 10,20,30,40,50 predict the next value.
+
+import numpy as np
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import LinearRegression
+
+data = """Value
+10
+20
+30
+40
+50"""
+values = pd.read_csv(StringIO(data))["Value"].values.astype(float)
+
+# Sliding window: use the previous 2 values to predict the next one
+window = 2
+X = np.array([values[i:i + window] for i in range(len(values) - window)])
+y = values[window:]
+
+model = LinearRegression().fit(X, y)
+next_value = model.predict([values[-window:]])[0]
+
+print("Sequence:", values.tolist())
+print("Predicted next value:", round(next_value, 2))
+
+
+# ==============================================================================
+# Q10 Data Compression
+# Concept: PCA Reconstruction (Autoencoder Concept)
+# Problem: Reduce and reconstruct the dataset using PCA.
+
+import numpy as np
+import pandas as pd
+from io import StringIO
+from sklearn.decomposition import PCA
+
+data = """Feature1,Feature2
+1,2
+2,3
+3,4
+4,5"""
+X = pd.read_csv(StringIO(data)).values.astype(float)
+
+pca = PCA(n_components=1)
+reduced = pca.fit_transform(X)                   # encoder: 2D -> 1D
+reconstructed = pca.inverse_transform(reduced)   # decoder: 1D -> 2D
+
+print("Original:\n", X)
+print("Reduced (1D):\n", reduced)
+print("Reconstructed:\n", np.round(reconstructed, 2))
+print("Explained variance ratio:", pca.explained_variance_ratio_)
+print("Reconstruction error (MSE):", np.mean((X - reconstructed) ** 2))
+
+
+# ==============================================================================
+# Q11 Safety Alarm
+# Concept: Perceptron Algorithm (NAND Gate)
+# Problem: Activate the alarm unless both sensors are ON simultaneously.
+
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import Perceptron
+
+data = """S1,S2,Alarm
+0,0,1
+0,1,1
+1,0,1
+1,1,0"""
+df = pd.read_csv(StringIO(data))
+X = df[["S1", "S2"]].values
+y = df["Alarm"].values
+
+model = Perceptron(max_iter=1000, eta0=1.0, tol=None, random_state=0)
+model.fit(X, y)
+
+print("Weights:", model.coef_[0], "Bias:", model.intercept_[0])
+print("Predictions:", model.predict(X))
+print("Accuracy:", model.score(X, y))
+for row in X:
+    print(row, "-> Alarm:", model.predict([row])[0])
+
+
+# ==============================================================================
+# Q12 Silent Room
+# Concept: Perceptron Algorithm (NOR Gate)
+# Problem: Generate output only when both sensors are OFF.
+
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import Perceptron
+
+data = """S1,S2,Output
+0,0,1
+0,1,0
+1,0,0
+1,1,0"""
+df = pd.read_csv(StringIO(data))
+X = df[["S1", "S2"]].values
+y = df["Output"].values
+
+model = Perceptron(max_iter=1000, eta0=1.0, tol=None, random_state=0)
+model.fit(X, y)
+
+print("Weights:", model.coef_[0], "Bias:", model.intercept_[0])
+print("Predictions:", model.predict(X))
+print("Accuracy:", model.score(X, y))
+for row in X:
+    print(row, "-> Output:", model.predict([row])[0])
+
+
+# ==============================================================================
+# Q13 Promotion Prediction
+# Concept: Multi-Layer Perceptron (MLPClassifier)
+# Problem: Predict employee promotion based on performance rating.
+
+import pandas as pd
+from io import StringIO
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """Rating,Promotion
+1,0
+2,0
+3,0
+4,1
+5,1
+6,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["Rating"]].values
+y = df["Promotion"].values
+
+model = make_pipeline(
+    StandardScaler(),
+    MLPClassifier(hidden_layer_sizes=(5,), activation="tanh",
+                  solver="lbfgs", max_iter=2000, random_state=1),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for r in [2, 3.5, 5]:
+    print("Rating", r, "-> Promotion:", model.predict([[r]])[0])
+
+
+# ==============================================================================
+# Q14 Loan Approval
+# Concept: Backpropagation using MLPClassifier
+# Problem: Predict loan approval using monthly income.
+
+import pandas as pd
+from io import StringIO
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """Income,Approved
+10000,0
+15000,0
+20000,0
+30000,1
+40000,1
+50000,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["Income"]].values
+y = df["Approved"].values
+
+model = make_pipeline(
+    StandardScaler(),
+    MLPClassifier(hidden_layer_sizes=(5,), activation="tanh",
+                  solver="lbfgs", max_iter=2000, random_state=1),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for inc in [12000, 25000, 45000]:
+    print("Income", inc, "-> Approved:", model.predict([[inc]])[0])
+
+
+# ==============================================================================
+# Q15 Placement Eligibility
+# Concept: Backpropagation using MLPClassifier
+# Problem: Predict placement eligibility using CGPA.
+
+import pandas as pd
+from io import StringIO
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """CGPA,Eligible
+4,0
+5,0
+6,0
+7,1
+8,1
+9,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["CGPA"]].values
+y = df["Eligible"].values
+
+model = make_pipeline(
+    StandardScaler(),
+    MLPClassifier(hidden_layer_sizes=(5,), activation="tanh",
+                  solver="lbfgs", max_iter=2000, random_state=1),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for c in [5.5, 6.5, 8.5]:
+    print("CGPA", c, "-> Eligible:", model.predict([[c]])[0])
+
+
+# ==============================================================================
+# Q16 Scholarship Selection
+# Concept: SGDClassifier
+# Problem: Predict scholarship selection using academic score.
+
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import SGDClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = """Score,Scholarship
+40,0
+50,0
+60,0
+70,1
+80,1
+90,1"""
+df = pd.read_csv(StringIO(data))
+X = df[["Score"]].values
+y = df["Scholarship"].values
+
+model = make_pipeline(
+    StandardScaler(),
+    SGDClassifier(loss="log_loss", max_iter=5000, tol=None, random_state=0),
+)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+for s in [45, 65, 85]:
+    print("Score", s, "-> Scholarship:", model.predict([[s]])[0])
+
+
+# ==============================================================================
+# Q17 Image Processing
+# Concept: Convolution Operation (CNN Concept)
+# Problem: Apply convolution on the given matrix using a 3x3 filter of ones.
+
+import numpy as np
+import pandas as pd
+from io import StringIO
+
+data = """2,1,0
+1,3,2
+0,2,4"""
+image = pd.read_csv(StringIO(data), header=None).values
+kernel = np.ones((3, 3))   # 3x3 filter of ones
+
+def convolve2d(img, k, padding=0):
+    img = np.pad(img, padding)
+    kh, kw = k.shape
+    out_h = img.shape[0] - kh + 1
+    out_w = img.shape[1] - kw + 1
+    out = np.zeros((out_h, out_w))
+    for i in range(out_h):
+        for j in range(out_w):
+            out[i, j] = np.sum(img[i:i + kh, j:j + kw] * k)
+    return out
+
+print("Image:\n", image)
+print("Filter:\n", kernel)
+print("Convolution result (no padding):\n", convolve2d(image, kernel))
+print("Convolution result (zero padding = 1):\n", convolve2d(image, kernel, padding=1))
+
+
+# ==============================================================================
+# Q18 Production Forecast
+# Concept: Sequence Prediction (RNN Concept)
+# Problem: Given the sequence 5,10,15,20,25 predict the next value.
+
+import numpy as np
+import pandas as pd
+from io import StringIO
+from sklearn.linear_model import LinearRegression
+
+data = """Value
+5
+10
+15
+20
+25"""
+values = pd.read_csv(StringIO(data))["Value"].values.astype(float)
+
+# Sliding window: use the previous 2 values to predict the next one
+window = 2
+X = np.array([values[i:i + window] for i in range(len(values) - window)])
+y = values[window:]
+
+model = LinearRegression().fit(X, y)
+next_value = model.predict([values[-window:]])[0]
+
+print("Sequence:", values.tolist())
+print("Predicted next value:", round(next_value, 2))
+
+
+# ==============================================================================
+# Q19 Feature Reduction
+# Concept: PCA Feature Reduction (Autoencoder Concept)
+# Problem: Reduce Height and Weight data to one dimension.
+
+import numpy as np
+import pandas as pd
+from io import StringIO
+from sklearn.decomposition import PCA
+
+data = """Height,Weight
+150,50
+155,55
+160,60
+165,65"""
+X = pd.read_csv(StringIO(data)).values.astype(float)
+
+pca = PCA(n_components=1)
+reduced = pca.fit_transform(X)   # 2D (Height, Weight) -> 1D
+
+print("Original:\n", X)
+print("Reduced to 1D:\n", reduced)
+print("Explained variance ratio:", pca.explained_variance_ratio_)
